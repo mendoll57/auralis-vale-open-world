@@ -22,7 +22,7 @@ const SCENES = {
     G.stage = 1;
     // Riding Bramble up the harbor road toward Sunpetal Village, with the
     // golden route running ahead through the village toward the forest.
-    player.x = 1935; player.y = 1600; player.dir = -2.62;
+    player.x = 1890; player.y = 1585; player.dir = -2.62;
     player.riding = true; player.moving = true; player.walkPhase = 1.2;
     player.coins = 34; player.herbs = 1; player.xp = 45; player.berries = 2;
     horse.x = player.x; horse.y = player.y; horse.dir = player.dir;
@@ -44,25 +44,28 @@ const SCENES = {
     toggleMap(true);
     drawBigMap();
   },
-  // Night harbor: lighthouse beam sweeping, dock, boat, lantern light.
+  // Dusk harbor: lighthouse whole in frame with its beam sweeping, dock,
+  // boat and lantern light, Wren and Bramble large in the foreground.
   night() {
     discoverAll();
     G.stage = 2;
-    player.x = 2480; player.y = 1740; player.dir = 0.55;
+    player.x = 2705; player.y = 1875; player.dir = 0.2;
     player.coins = 27; player.xp = 80; player.hasLantern = true;
-    horse.x = 2396; horse.y = 1696; horse.dir = 0.5;
-    cat.adopted = true; cat.x = 2540; cat.y = 1806;
-    G.dayT = 0.72; G.weather = "Clear";
+    horse.x = 2598; horse.y = 1812; horse.dir = 0.2;
+    cat.adopted = true; cat.x = 2772; cat.y = 1932;
+    G.dayT = 0.595; G.weather = "Clear";
     updateQuestPanel();
     showToast("⚓ Gullsong Harbor", "The lighthouse sweeps the bay — fish from the dock");
   },
-  // Market systems: shop list with prices over the village stall.
+  // Market systems: slim shop counter on the left, Wren and Bramble in
+  // the village street on the right with the quest panel above.
   shop() {
     discoverAll();
     G.stage = 1;
-    player.x = 1746; player.y = 1512; player.dir = -0.5;
+    player.x = 1905; player.y = 1565; player.dir = -0.9;
     player.coins = 46; player.herbs = 2; player.berries = 3; player.xp = 60;
-    horse.x = 1620; horse.y = 1580;
+    horse.x = 1995; horse.y = 1618; horse.dir = -0.9;
+    cat.adopted = true; cat.x = 1848; cat.y = 1632;
     G.dayT = 0.2; G.weather = "Clear";
     updateQuestPanel();
     openShop();

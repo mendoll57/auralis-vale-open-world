@@ -15,6 +15,11 @@ import {
 export function toggleMap(force) {
   G.mapOpen = force !== undefined ? force : !G.mapOpen;
   $("mapOverlay").style.display = G.mapOpen ? "flex" : "none";
+  // The full map is the whole screen's job: quest panel, minimap and the
+  // other HUD panels step aside instead of peeking out from behind it.
+  for (const id of ["hud", "quest", "clock", "compass", "minimapBox", "controlsHint", "prompt", "toast"]) {
+    $(id).style.visibility = G.mapOpen || G.photoMode ? "hidden" : "visible";
+  }
   if (G.mapOpen) drawBigMap();
 }
 

@@ -144,20 +144,23 @@ export function routePoints() {
 function drawMinimap() {
   const { sx, sy, strokePath } = paintMapBase(mmx, mm.width, mm.height, false);
   const route = routePoints();
-  if (route) strokePath(route, "#ffd166", 2.6, [5, 4]);
+  if (route) {
+    strokePath(route, "rgba(122,74,0,.8)", 6, [7, 5]);
+    strokePath(route, "#ffd166", 3.8, [7, 5]);
+  }
   mmx.textAlign = "center";
   for (const l of LANDMARKS) {
     const known = G.discovered.has(l.id);
     mmx.fillStyle = known ? "#ffd166" : "rgba(24,32,48,.55)";
-    mmx.beginPath(); mmx.arc(l.x * sx, l.y * sy, known ? 6 : 4.5, 0, 6.29); mmx.fill();
-    mmx.strokeStyle = "#4a2f00"; mmx.lineWidth = 1.4; mmx.stroke();
+    mmx.beginPath(); mmx.arc(l.x * sx, l.y * sy, known ? 7 : 5, 0, 6.29); mmx.fill();
+    mmx.strokeStyle = "#4a2f00"; mmx.lineWidth = 1.6; mmx.stroke();
     if (known) {
-      mmx.font = "800 9.5px Trebuchet MS";
+      mmx.font = "900 12px Trebuchet MS";
       const short = l.name.split(" ")[0];
-      mmx.fillStyle = "rgba(20,28,48,.85)";
-      mmx.fillText(short, l.x * sx + 0.7, l.y * sy - 8.3);
+      mmx.lineWidth = 3; mmx.strokeStyle = "rgba(20,28,48,.9)";
+      mmx.strokeText(short, l.x * sx, l.y * sy - 11);
       mmx.fillStyle = "#fff6dd";
-      mmx.fillText(short, l.x * sx, l.y * sy - 9);
+      mmx.fillText(short, l.x * sx, l.y * sy - 11);
     }
   }
   const target = questTarget();
@@ -182,30 +185,45 @@ export function drawBigMap() {
   const bm = $("bigmap"), g = bm.getContext("2d");
   const { sx, sy, strokePath } = paintMapBase(g, bm.width, bm.height, true);
   const route = routePoints();
-  if (route) strokePath(route, "#ffd166", 4, [9, 7]);
+  if (route) {
+    strokePath(route, "rgba(122,74,0,.85)", 8, [10, 7]);
+    strokePath(route, "#ffd166", 5, [10, 7]);
+  }
+  const target = questTarget();
   g.textAlign = "center";
   for (const l of LANDMARKS) {
     const known = G.discovered.has(l.id);
+    const isObjective = target && dist(l.x, l.y, target.x, target.y) < 320;
     g.fillStyle = known ? "#ffd166" : "rgba(24,32,48,.55)";
     g.beginPath(); g.arc(l.x * sx, l.y * sy, known ? 14 : 11, 0, 6.29); g.fill();
     g.strokeStyle = "#4a2f00"; g.lineWidth = 2.4; g.stroke();
     g.font = "16px Trebuchet MS"; g.fillStyle = "#4a2f00";
     g.fillText(known ? l.icon : "?", l.x * sx, l.y * sy + 6);
     if (known) {
-      g.font = "800 15px Trebuchet MS";
-      g.fillStyle = "rgba(20,28,48,.85)"; g.fillText(l.name, l.x * sx + 1, l.y * sy - 20);
-      g.fillStyle = "#fff6dd"; g.fillText(l.name, l.x * sx, l.y * sy - 21);
-      g.font = "700 11.5px Trebuchet MS"; g.fillStyle = "rgba(255,246,221,.92)";
-      g.fillText("click to fast-travel", l.x * sx, l.y * sy + 32);
+      g.font = "900 16px Trebuchet MS";
+      g.lineWidth = 4; g.strokeStyle = "rgba(20,28,48,.9)";
+      g.strokeText(l.name, l.x * sx, l.y * sy - 22);
+      g.fillStyle = "#fff6dd"; g.fillText(l.name, l.x * sx, l.y * sy - 22);
+      // The objective marker owns the space under its landmark; printing
+      // "click to fast-travel" there too garbles both labels.
+      if (!isObjective) {
+        g.font = "700 11.5px Trebuchet MS";
+        g.lineWidth = 3; g.strokeStyle = "rgba(20,28,48,.75)";
+        g.strokeText("click to fast-travel", l.x * sx, l.y * sy + 32);
+        g.fillStyle = "rgba(255,246,221,.95)";
+        g.fillText("click to fast-travel", l.x * sx, l.y * sy + 32);
+      }
     }
   }
-  const target = questTarget();
   if (target && G.started && !G.won) {
     g.fillStyle = "#ff8a3d";
-    g.beginPath(); g.arc(target.x * sx, target.y * sy, 9, 0, 6.29); g.fill();
+    g.beginPath(); g.arc(target.x * sx, target.y * sy, 10, 0, 6.29); g.fill();
     g.strokeStyle = "#fff6dd"; g.lineWidth = 3; g.stroke();
-    g.font = "900 13px Trebuchet MS"; g.fillStyle = "#fff6dd";
-    g.fillText("◆ OBJECTIVE", target.x * sx, target.y * sy + 30);
+    g.font = "900 15px Trebuchet MS";
+    g.lineWidth = 4; g.strokeStyle = "rgba(20,28,48,.95)";
+    g.strokeText("◆ OBJECTIVE", target.x * sx, target.y * sy + 34);
+    g.fillStyle = "#ffd166";
+    g.fillText("◆ OBJECTIVE", target.x * sx, target.y * sy + 34);
   }
   g.fillStyle = "#ffffff";
   g.beginPath(); g.arc(player.x * sx, player.y * sy, 8, 0, 6.29); g.fill();

@@ -275,30 +275,73 @@ export function drawCreatures(ctx, t) {
   }
 }
 
-// Golden route motes in the world + a light pillar on the objective, so
-// the route reads in screenshots even before the minimap is noticed.
+// Golden route ribbon in the world + a light pillar on the objective, so
+// the route reads at a glance — in play and in screenshots — as one clear
+// glowing path from Wren to the objective, not a scatter of faint motes.
 export function drawRouteGuide(ctx, t) {
   const route = routePoints();
   const target = questTarget();
   if (!route || !target) return;
-  for (let i = 0; i <= 40; i++) {
-    const p = i / 40;
-    const [ax, ay] = route[0], [mx, my] = route[1], [bx, by] = route[2];
-    const x = (1 - p) * (1 - p) * ax + 2 * (1 - p) * p * mx + p * p * bx;
-    const y = (1 - p) * (1 - p) * ay + 2 * (1 - p) * p * my + p * p * by;
-    const pulse = 0.55 + Math.sin(t * 4 - i * 0.75) * 0.45;
-    ctx.fillStyle = `rgba(255,209,102,${0.55 + pulse * 0.45})`;
-    ctx.beginPath(); ctx.arc(x, y - 6 - pulse * 5, 5.2 + pulse * 3.4, 0, 6.29); ctx.fill();
-    ctx.strokeStyle = "rgba(122,74,0,.75)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(x, y - 6 - pulse * 5, 5.2 + pulse * 3.4, 0, 6.29); ctx.stroke();
+  const [ax, ay] = route[0], [mx, my] = route[1], [bx, by] = route[2];
+  const pointAt = (p) => [
+    (1 - p) * (1 - p) * ax + 2 * (1 - p) * p * mx + p * p * bx,
+    (1 - p) * (1 - p) * ay + 2 * (1 - p) * p * my + p * p * by,
+  ];
+  // Ribbon: dark outline pass, then a bright golden core with a soft glow.
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const [width, style] of [
+    [17, "rgba(122,74,0,.55)"],
+    [11, "rgba(255,176,66,.85)"],
+    [5.5, "rgba(255,226,140,.95)"],
+  ]) {
+    ctx.strokeStyle = style; ctx.lineWidth = width;
+    ctx.beginPath();
+    for (let i = 0; i <= 48; i++) {
+      const [x, y] = pointAt(i / 48);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
   }
-  const beam = ctx.createLinearGradient(target.x, target.y - 240, target.x, target.y);
+  // Direction chevrons marching along the ribbon toward the objective.
+  for (let i = 0; i < 14; i++) {
+    const p = ((i / 14) + (t * 0.045) % (1 / 14)) % 1;
+    const [x, y] = pointAt(p);
+    const [nx, ny] = pointAt(Math.min(1, p + 0.012));
+    const ang = Math.atan2(ny - y, nx - x);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.fillStyle = "rgba(255,248,220,.95)";
+    ctx.beginPath();
+    ctx.moveTo(11, 0); ctx.lineTo(-7, -8); ctx.lineTo(-2.5, 0); ctx.lineTo(-7, 8);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  // Big pulsing motes hovering over the ribbon for sparkle and depth.
+  for (let i = 0; i <= 26; i++) {
+    const [x, y] = pointAt(i / 26);
+    const pulse = 0.55 + Math.sin(t * 4 - i * 0.9) * 0.45;
+    const r = 7 + pulse * 5;
+    ctx.fillStyle = `rgba(255,209,102,${0.5 + pulse * 0.5})`;
+    ctx.beginPath(); ctx.arc(x, y - 10 - pulse * 7, r, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "rgba(122,74,0,.8)"; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(x, y - 10 - pulse * 7, r, 0, 6.29); ctx.stroke();
+    ctx.fillStyle = "rgba(255,252,238,.95)";
+    ctx.beginPath(); ctx.arc(x - r * 0.3, y - 10 - pulse * 7 - r * 0.3, r * 0.32, 0, 6.29); ctx.fill();
+  }
+  // Objective beacon: wide light pillar, ground ring and a bold diamond.
+  const beam = ctx.createLinearGradient(target.x, target.y - 300, target.x, target.y);
   beam.addColorStop(0, "rgba(255,209,102,0)");
-  beam.addColorStop(1, "rgba(255,209,102,.5)");
+  beam.addColorStop(1, "rgba(255,190,80,.62)");
   ctx.fillStyle = beam;
-  ctx.fillRect(target.x - 13, target.y - 240, 26, 240);
-  ctx.fillStyle = "#ffd166"; ctx.font = "900 26px Trebuchet MS"; ctx.textAlign = "center";
-  ctx.fillText("◆", target.x, target.y - 252 + Math.sin(t * 2.6) * 6);
+  ctx.fillRect(target.x - 22, target.y - 300, 44, 300);
+  ctx.strokeStyle = "rgba(255,209,102,.9)"; ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.ellipse(target.x, target.y, 52 + Math.sin(t * 3) * 7, 20 + Math.sin(t * 3) * 3, 0, 0, 6.29);
+  ctx.stroke();
+  ctx.font = "900 44px Trebuchet MS"; ctx.textAlign = "center";
+  ctx.lineWidth = 7; ctx.strokeStyle = "rgba(122,74,0,.9)";
+  const dy = target.y - 316 + Math.sin(t * 2.6) * 8;
+  ctx.strokeText("◆", target.x, dy);
+  ctx.fillStyle = "#ffd166"; ctx.fillText("◆", target.x, dy);
 }
 
 export function drawParticles(ctx) {
