@@ -96,6 +96,11 @@
   #journalList .todo { color: #8d97ab; }
   #journalFoot, #shopFoot { margin-top: 12px; font-size: 13.5px; font-weight: 800; color: #ffe3a3; }
   #mapSheet { width: min(880px, 94%); overflow: hidden; }
+  /* Shop sits as a slim counter on the left so Wren, Bramble and the
+     village stay in view while you browse Tomas' prices. */
+  #shop { justify-content: flex-start; }
+  #shop .sheet { width: min(430px, 92%); margin-left: 3.5%; }
+  #shop .shopItem { padding: 10px 14px; font-size: 14.5px; }
   #bigmap { width: 100%; display: block; border-radius: 12px; border: 2px solid rgba(255,214,140,.5); }
   .shopItem { display: flex; justify-content: space-between; align-items: center; width: 100%;
     background: rgba(255,248,231,.08); border: 1.5px solid rgba(255,214,140,.4); color: #fff8e7;
@@ -143,7 +148,7 @@
     #questTitle { font-size: 15px; } #questText { font-size: 12px; }
     #clock { top: auto; bottom: 14px; font-size: 13px; }
     #compass { display: none; }
-    #minimapBox { bottom: auto; top: 196px; } #minimap { width: 118px; height: auto; }
+    #minimapBox { bottom: auto; top: 252px; } #minimap { width: 118px; height: auto; }
     #titleCard { margin: 0 7%; } #titleCard h1 { font-size: 54px; }
     #banner .place { font-size: 32px; }
     #fishBar { width: 84vw; }
