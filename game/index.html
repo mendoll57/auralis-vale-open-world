@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Auralis Vale — A Tiny Open World</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #101826; overflow: hidden; overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif; color: #fff8e7; }
+  #wrap { position: relative; width: 100vw; height: 100vh; display: flex;
+    align-items: center; justify-content: center;
+    background: radial-gradient(1200px 700px at 50% 30%, #24344f 0%, #101826 70%); }
+  #stage { position: relative; width: min(100vw, calc(100vh * 16 / 9));
+    aspect-ratio: 16 / 9; box-shadow: 0 24px 80px rgba(0,0,0,.65);
+    border-radius: 14px; overflow: hidden; background: #79b657; }
+  canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    cursor: crosshair; touch-action: none; }
+  .panel { position: absolute; background: rgba(24,32,48,.82); border: 2px solid rgba(255,214,140,.55);
+    border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  /* ---------- HUD: vitals, clock, compass, quest, minimap ---------- */
+  #hud { top: 14px; left: 14px; min-width: 238px; pointer-events: none; }
+  #hud .name { font-weight: 800; letter-spacing: .06em; font-size: 15px; color: #ffe3a3; }
+  .bar { height: 12px; border-radius: 7px; background: rgba(0,0,0,.55);
+    border: 1px solid rgba(255,255,255,.35); margin-top: 6px; overflow: hidden; }
+  .bar > div { height: 100%; border-radius: 7px; transition: width .18s ease; }
+  #hpFill { background: linear-gradient(90deg,#ff7a6b,#ffb199); width: 100%; }
+  #enFill { background: linear-gradient(90deg,#ffd166,#ffe9a8); width: 100%; }
+  #stats { margin-top: 7px; font-size: 14px; font-weight: 700; display: flex; gap: 13px; }
+  #clock { top: 14px; left: 50%; transform: translateX(-50%); font-weight: 800;
+    font-size: 15px; letter-spacing: .05em; pointer-events: none; white-space: nowrap; }
+  #compass { top: 58px; left: 50%; transform: translateX(-50%); width: 340px; height: 30px;
+    padding: 4px 10px; pointer-events: none; overflow: hidden; }
+  #compassStrip { position: relative; height: 100%; font-size: 12px; font-weight: 800; }
+  #compassStrip span { position: absolute; transform: translateX(-50%); white-space: nowrap;
+    color: #ffe3a3; text-shadow: 0 1px 3px #000; }
+  #compassStrip .obj { color: #ffd166; font-size: 14px; }
+  #compass::after { content: "▾"; position: absolute; left: 50%; top: -3px;
+    transform: translateX(-50%); color: #ffd166; font-size: 13px; }
+  #quest { top: 14px; right: 14px; width: 302px; pointer-events: none; }
+  #quest h3 { font-size: 12px; letter-spacing: .18em; color: #ffd98a; text-transform: uppercase; }
+  #questTitle { font-size: 18px; font-weight: 800; margin: 3px 0 2px; }
+  #questText { font-size: 13.5px; line-height: 1.4; color: #f3ead2; }
+  #questReward { margin-top: 6px; font-size: 13px; font-weight: 800; color: #ffd166; }
+  #questDist { margin-top: 2px; font-size: 13px; font-weight: 800; color: #9be7ff; }
+  #minimapBox { right: 14px; bottom: 14px; padding: 8px; pointer-events: none; }
+  #minimapBox .cap { font-size: 11px; letter-spacing: .16em; text-align: center;
+    color: #ffd98a; font-weight: 800; margin-bottom: 5px; }
+  #minimap { display: block; border-radius: 9px; }
+  #prompt { left: 50%; bottom: 118px; transform: translateX(-50%); font-weight: 800;
+    font-size: 15px; display: none; pointer-events: none; white-space: nowrap; }
+  #prompt b { background: #ffd166; color: #4a2f00; border-radius: 6px; padding: 1px 7px; }
+  #toast { left: 50%; bottom: 168px; transform: translateX(-50%) translateY(14px);
+    text-align: center; font-weight: 800; font-size: 17px; opacity: 0;
+    transition: all .3s ease; pointer-events: none; max-width: 72%; }
+  #toast small { display: block; font-size: 13px; font-weight: 700; color: #ffe3a3; margin-top: 2px; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #banner { top: 21%; left: 50%; transform: translateX(-50%); text-align: center;
+    pointer-events: none; opacity: 0; transition: opacity .5s ease; text-shadow: 0 3px 14px rgba(0,0,0,.6); }
+  #banner .over { font-size: 13px; letter-spacing: .34em; font-weight: 800; color: #ffe3a3; }
+  #banner .place { font-size: 44px; font-weight: 900; letter-spacing: .02em; }
+  #banner.show { opacity: 1; }
+  #controlsHint { left: 14px; bottom: 14px; font-size: 12.5px; line-height: 1.55;
+    color: #f3ead2; pointer-events: none; }
+  #controlsHint b { color: #ffd166; }
+  /* ---------- Overlays: title, dialog, journal, map, shop, ending ---------- */
+  .overlay { position: absolute; inset: 0; display: none; align-items: center;
+    justify-content: center; z-index: 5; }
+  #title { display: flex; justify-content: flex-start;
+    background: linear-gradient(90deg, rgba(13,22,40,.88) 0%, rgba(13,22,40,.62) 46%, rgba(13,22,40,.05) 78%); }
+  #titleCard { margin-left: 6%; max-width: 520px; }
+  #titleCard .over { letter-spacing: .34em; font-size: 13px; font-weight: 800; color: #ffd98a; }
+  #titleCard h1 { font-size: 76px; line-height: .98; font-weight: 900; margin: 8px 0 12px;
+    text-shadow: 0 6px 30px rgba(0,0,0,.55); }
+  #titleCard h1 em { font-style: normal; color: #ffd166; }
+  #titleCard p { font-size: 16.5px; line-height: 1.55; color: #f3ead2; max-width: 470px; }
+  #titleCard .keys { margin: 16px 0 20px; font-size: 13.5px; line-height: 2; }
+  .key { background: #ffd166; color: #4a2f00; font-weight: 900; border-radius: 6px;
+    padding: 2px 8px; margin-right: 4px; }
+  .bigBtn { background: linear-gradient(180deg,#ffd98a,#ffab4a); color: #4a2f00; border: none;
+    font: inherit; font-size: 18px; font-weight: 900; border-radius: 999px;
+    padding: 14px 34px; cursor: pointer; box-shadow: 0 10px 30px rgba(255,171,74,.45); }
+  .bigBtn:hover { filter: brightness(1.07); }
+  #dialog { align-items: flex-end; background: none; pointer-events: none; }
+  #dialogCard { margin-bottom: 34px; width: min(620px, 88%); pointer-events: auto; }
+  #dialogName { color: #ffd98a; font-weight: 900; letter-spacing: .08em; font-size: 14px; }
+  #dialogText { font-size: 17px; line-height: 1.5; margin: 6px 0 10px; }
+  #dialogCard .hint { font-size: 12.5px; color: #cdbfa4; font-weight: 700; }
+  .sheet { width: min(680px, 92%); max-height: 88%; overflow: auto; }
+  .sheet h2 { font-size: 26px; margin-bottom: 4px; }
+  .sheet .sub { color: #cdbfa4; font-size: 13.5px; font-weight: 700; margin-bottom: 12px; }
+  #journalList { list-style: none; font-size: 16px; line-height: 2.05; font-weight: 700; }
+  #journalList .done { color: #9be7a8; } #journalList .now { color: #ffd166; }
+  #journalList .todo { color: #8d97ab; }
+  #journalFoot, #shopFoot { margin-top: 12px; font-size: 13.5px; font-weight: 800; color: #ffe3a3; }
+  #mapSheet { width: min(880px, 94%); overflow: hidden; }
+  #bigmap { width: 100%; display: block; border-radius: 12px; border: 2px solid rgba(255,214,140,.5); }
+  .shopItem { display: flex; justify-content: space-between; align-items: center; width: 100%;
+    background: rgba(255,248,231,.08); border: 1.5px solid rgba(255,214,140,.4); color: #fff8e7;
+    font: inherit; font-size: 15.5px; font-weight: 700; border-radius: 12px;
+    padding: 12px 16px; margin-top: 9px; cursor: pointer; text-align: left; }
+  .shopItem:hover:not(:disabled) { background: rgba(255,214,140,.18); }
+  .shopItem:disabled { opacity: .45; cursor: default; }
+  #ending { background: radial-gradient(900px 600px at 50% 40%, rgba(255,190,90,.28), rgba(13,22,40,.88)); }
+  #endingCard { text-align: center; max-width: 620px; padding: 30px; }
+  #endingCard h2 { font-size: 52px; font-weight: 900; }
+  #endingCard p { font-size: 16.5px; line-height: 1.6; color: #f3ead2; margin: 12px 0; }
+  #finalStats { font-weight: 900; color: #ffd166; font-size: 16px; margin-bottom: 20px; }
+  /* ---------- Fishing timing bar ---------- */
+  #fishBar { left: 50%; bottom: 190px; transform: translateX(-50%); width: 420px;
+    display: none; pointer-events: none; text-align: center; }
+  #fishTrack { position: relative; height: 22px; border-radius: 11px; margin-top: 7px;
+    background: linear-gradient(90deg,#3f9ec4,#63bede); border: 2px solid rgba(255,255,255,.5); overflow: hidden; }
+  #fishZone { position: absolute; top: 0; bottom: 0; background: rgba(120,255,150,.75); }
+  #fishNeedle { position: absolute; top: -2px; bottom: -2px; width: 6px; background: #fff;
+    border-radius: 3px; box-shadow: 0 0 8px #fff; }
+  /* ---------- Touch controls (phones / narrow screens) ---------- */
+  #touchUI { position: absolute; inset: 0; display: none; z-index: 4; pointer-events: none; }
+  #stick { position: absolute; left: 26px; bottom: 96px; width: 118px; height: 118px;
+    border-radius: 50%; background: rgba(24,32,48,.4); border: 2px solid rgba(255,255,255,.35);
+    pointer-events: auto; touch-action: none; }
+  #stickKnob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px;
+    border-radius: 50%; background: rgba(255,214,140,.85); transform: translate(-50%,-50%); }
+  .touchBtn { position: absolute; width: 74px; height: 74px; border-radius: 50%;
+    background: rgba(24,32,48,.55); border: 2px solid rgba(255,214,140,.65); color: #ffe3a3;
+    font: inherit; font-size: 11px; font-weight: 900; letter-spacing: .04em;
+    pointer-events: auto; touch-action: none; }
+  #btnInteract { right: 26px; bottom: 170px; }
+  #btnSwing { right: 112px; bottom: 92px; }
+  #btnMap { right: 26px; bottom: 262px; width: 58px; height: 58px; }
+  @media (pointer: coarse) { #touchUI.on { display: block; } #controlsHint { display: none; } }
+  /* ---------- Portrait / narrow screens: fill the phone viewport ---------- */
+  @media (max-aspect-ratio: 1/1) {
+    #stage { width: 100vw; height: 100dvh; aspect-ratio: auto; border-radius: 0; }
+    /* Keep the 16:9 game view undistorted, centred in the portrait stage;
+       HUD panels and touch controls use the full phone height around it. */
+    canvas#game { width: 100vw; height: 56.25vw; top: 50%; transform: translateY(-50%); }
+    #controlsHint { display: none; }
+    #hud { min-width: 0; width: 46vw; padding: 8px 10px; }
+    #quest { width: 46vw; padding: 8px 10px; }
+    #questTitle { font-size: 15px; } #questText { font-size: 12px; }
+    #clock { top: auto; bottom: 14px; font-size: 13px; }
+    #compass { display: none; }
+    #minimapBox { bottom: auto; top: 196px; } #minimap { width: 118px; height: auto; }
+    #titleCard { margin: 0 7%; } #titleCard h1 { font-size: 54px; }
+    #banner .place { font-size: 32px; }
+    #fishBar { width: 84vw; }
+  }
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="game" width="1280" height="720"
+    aria-label="Auralis Vale, an open-world adventure: explore the valley with WASD or touch"></canvas>
+
+  <div id="hud" class="panel">
+    <div class="name">✦ WREN · VALE WANDERER</div>
+    <div class="bar"><div id="hpFill"></div></div>
+    <div class="bar"><div id="enFill"></div></div>
+    <div id="stats">
+      <span>🪙 <span id="coins">0</span></span><span>🌿 <span id="herbs">0</span></span>
+      <span>💎 <span id="crystals">0</span></span><span>⭐ <span id="xp">0</span></span>
+      <span>🐟 <span id="fish">0</span></span><span>🍲 <span id="soup">0</span></span>
+    </div>
+  </div>
+  <div id="clock" class="panel">☀️ Morning · Clear</div>
+  <div id="compass" class="panel"><div id="compassStrip"></div></div>
+  <div id="quest" class="panel">
+    <h3>◆ Current Quest</h3>
+    <div id="questTitle">The Vale Awakens</div>
+    <div id="questText">Speak with Elder Mira in Sunpetal Village.</div>
+    <div id="questReward">Reward: 🪙 10 coins · ⭐ 20 XP</div>
+    <div id="questDist"></div>
+  </div>
+  <div id="minimapBox" class="panel">
+    <div class="cap">AURALIS VALE</div>
+    <canvas id="minimap" width="234" height="165"></canvas>
+  </div>
+  <div id="banner"><div class="over">✦ DISCOVERED ✦</div><div class="place" id="bannerPlace"></div></div>
+  <div id="prompt" class="panel"></div>
+  <div id="toast" class="panel"></div>
+  <div id="fishBar" class="panel">🎣 <b>Strike when the needle is in the green!</b>
+    <div id="fishTrack"><div id="fishZone"></div><div id="fishNeedle"></div></div>
+  </div>
+  <div id="controlsHint" class="panel">
+    <b>WASD</b> move · <b>Shift</b> sprint · <b>E</b> talk &amp; use · <b>Space</b> swing<br>
+    <b>Tab</b> map &amp; travel · <b>J</b> journal · <b>F</b> photo · <b>Q</b> eat soup · <b>M</b> sound
+  </div>
+
+  <div id="touchUI">
+    <div id="stick"><div id="stickKnob"></div></div>
+    <button class="touchBtn" id="btnInteract">INTERACT</button>
+    <button class="touchBtn" id="btnSwing">SWING</button>
+    <button class="touchBtn" id="btnMap">MAP</button>
+  </div>
+
+  <div id="title" class="overlay"><div id="titleCard">
+    <div class="over">A TINY OPEN-WORLD ADVENTURE</div>
+    <h1>AURALIS<br><em>VALE</em></h1>
+    <p>Roam a hand-drawn valley of villages, whispering pines, a mirror lake, sky-high
+       peaks, ancient ruins and a sleepy harbor. Ride Bramble the horse, gather moon-herbs,
+       wake the sun-crystals, and relight the shrine before the vale forgets the dawn.</p>
+    <div class="keys">
+      <span class="key">WASD</span> explore &nbsp; <span class="key">Mouse</span> click to walk / swing<br>
+      <span class="key">E</span> talk &amp; interact &nbsp; <span class="key">Shift</span> sprint
+      &nbsp; <span class="key">Tab</span> map &nbsp; <span class="key">J</span> journal
+    </div>
+    <button class="bigBtn" id="startBtn">▶ Begin the journey</button>
+  </div></div>
+
+  <div id="dialog" class="overlay"><div id="dialogCard" class="panel">
+    <div id="dialogName">Elder Mira</div>
+    <div id="dialogText"></div>
+    <div class="hint">E / click — continue</div>
+  </div></div>
+
+  <div id="journal" class="overlay"><div class="sheet panel">
+    <h2>📖 Quest Journal</h2>
+    <div class="sub">The road to relight the Dawn Shrine</div>
+    <ul id="journalList"></ul>
+    <div id="journalFoot"></div>
+  </div></div>
+
+  <div id="mapOverlay" class="overlay"><div id="mapSheet" class="sheet panel">
+    <h2>🗺 Auralis Vale</h2>
+    <div class="sub">Click a discovered landmark or signpost town to fast-travel · Tab / Esc to close</div>
+    <canvas id="bigmap" width="860" height="607"></canvas>
+  </div></div>
+
+  <div id="shop" class="overlay"><div class="sheet panel">
+    <h2>🧺 Tomas' Market Stall</h2>
+    <div class="sub">Fresh from Sunpetal's fields, priced for wanderers</div>
+    <div id="shopItems"></div>
+    <div id="shopFoot"></div>
+  </div></div>
+
+  <div id="ending" class="overlay"><div id="endingCard" class="panel">
+    <div class="over" style="letter-spacing:.34em;font-weight:800;color:#ffd98a">✦ THE DAWN RETURNS ✦</div>
+    <h2>The Vale Glows Again</h2>
+    <p>Sun-crystals hum in the shrine, lanterns answer from village to harbor, and
+       somewhere a cat decides you belong to it now. Auralis Vale remembers the dawn — thanks to you, Wren.</p>
+    <div id="finalStats"></div>
+    <button class="bigBtn" id="againBtn">↻ Wander again</button>
+  </div></div>
+</div></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
