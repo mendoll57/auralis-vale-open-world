@@ -1,5 +1,9 @@
 # Auralis Vale — A Tiny Open World
 
+![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)
+![rank](https://make.fun/badge/best-open-world-game-20261224-0000/mendoll57/auralis-vale-open-world/rank.svg)
+![reward](https://make.fun/badge/best-open-world-game-20261224-0000/mendoll57/auralis-vale-open-world/reward.svg)
+
 A complete, original 2D open-world adventure that plays offline in a desktop
 browser from its own static files. No build step, no network requests, no
 external assets: every sprite is drawn on canvas and every sound is
