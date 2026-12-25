@@ -1,12 +1,15 @@
 // shots.js — screenshot staging for the entry's own screenshots.
-// ?shot=cover|map|night|shop&seed=1 puts Wren in a real, playable moment
-// (same code, same world) so the maker can capture honest renders that
-// show the map, character, route, landmarks, task and reward at a glance.
+// ?shot=cover|map|night|ruins|shop&seed=1 puts Wren in a real, playable
+// moment (same code, same world) so the maker can capture honest renders
+// that show the horizon, map, character, route, landmarks, task and
+// reward at a glance. Each scene is a distinct system: riding the route
+// through Sunpetal, the full map, the dusk harbor, and crystal combat
+// in the Ruins of Ondrel.
 
 import { LANDMARKS } from "./config.js";
 import { drawBigMap, showToast, updateQuestPanel } from "./hud.js";
 import { toggleMap } from "./input.js";
-import { G, cat, horse, player } from "./state.js";
+import { G, cat, horse, player, world } from "./state.js";
 import { openShop } from "./systems.js";
 
 function discoverAll() {
@@ -14,48 +17,86 @@ function discoverAll() {
 }
 
 const SCENES = {
-  // Cover: Wren on the village road by the market, horse beside her,
-  // quest panel with reward, minimap with roads/labels/route, houses,
-  // villagers, fields and the road running out of the village.
+  // Cover: Wren large on Bramble in the foreground, riding the harbor
+  // road into Sunpetal — clock tower and market centre-frame, windmill
+  // over the east fields, crop rows and banner poles, the golden route
+  // running ahead through the village toward Whisperpine, landmark
+  // silhouettes on the horizon, quest reward and minimap in the HUD.
   cover() {
     discoverAll();
     G.stage = 1;
-    // Riding Bramble up the harbor road toward Sunpetal Village, with the
-    // golden route running ahead through the village toward the forest.
-    player.x = 1890; player.y = 1585; player.dir = -2.62;
+    G.dayCount = 0; // Spring petals
+    G.achievements = new Set(["first-steps", "rider", "rich"]);
+    player.x = 1895; player.y = 1428; player.dir = -2.88;
     player.riding = true; player.moving = true; player.walkPhase = 1.2;
     player.coins = 34; player.herbs = 1; player.xp = 45; player.berries = 2;
     horse.x = player.x; horse.y = player.y; horse.dir = player.dir;
     horse.walkPhase = 1.2;
-    cat.adopted = true; cat.x = 2022; cat.y = 1672;
-    G.dayT = 0.13; G.weather = "Clear";
+    cat.adopted = true; cat.x = 2026; cat.y = 1512;
+    G.dayT = 0.1; G.weather = "Breezy";
     updateQuestPanel();
-    showToast("🐴 Riding Bramble", "Moon-herbs glow in Whisperpine — follow the golden route");
+    showToast("🐴 Riding Bramble · ✦ 6/6 landmarks discovered",
+      "Moon-herbs glow in Whisperpine — follow the golden route");
   },
-  // Full map: every landmark labelled, roads, river, route to objective.
+  // Full map: every landmark labelled, peaks, pine clusters, clock
+  // tower and windmill icons, roads, river, route to the objective.
   map() {
     discoverAll();
     G.stage = 3;
-    player.x = 2240; player.y = 1060; player.dir = -0.7;
+    G.dayCount = 1; // Summer
+    G.achievements = new Set(["first-steps", "rider", "angler", "rich"]);
+    player.x = 2140; player.y = 1140; player.dir = -0.7;
     player.coins = 52; player.crystals = 1; player.xp = 120;
-    horse.x = 2180; horse.y = 1120;
+    horse.x = 2080; horse.y = 1200;
     G.dayT = 0.3; G.weather = "Clear";
     updateQuestPanel();
     toggleMap(true);
     drawBigMap();
   },
-  // Dusk harbor: lighthouse whole in frame with its beam sweeping, dock,
-  // boat and lantern light, Wren and Bramble large in the foreground.
+  // Dusk harbor: lighthouse whole in frame with its beam sweeping,
+  // crane, boats, breakwater and lantern light, Wren and Bramble
+  // large in the foreground, summer pollen in the golden air.
   night() {
     discoverAll();
     G.stage = 2;
-    player.x = 2705; player.y = 1875; player.dir = 0.2;
+    G.dayCount = 1; // Summer
+    G.achievements = new Set(["first-steps", "rider", "rich"]);
+    player.x = 2725; player.y = 1935; player.dir = 0.35;
     player.coins = 27; player.xp = 80; player.hasLantern = true;
-    horse.x = 2598; horse.y = 1812; horse.dir = 0.2;
-    cat.adopted = true; cat.x = 2772; cat.y = 1932;
-    G.dayT = 0.595; G.weather = "Clear";
+    horse.x = 2622; horse.y = 1858; horse.dir = 0.3;
+    cat.adopted = true; cat.x = 2792; cat.y = 2002;
+    G.dayT = 0.545; G.weather = "Clear";
     updateQuestPanel();
-    showToast("⚓ Gullsong Harbor", "The lighthouse sweeps the bay — fish from the dock");
+    showToast("⚓ Gullsong Harbor · ✦ 6/6 discovered",
+      "The lighthouse sweeps the bay — fish from the dock");
+  },
+  // Ruins combat: Wren mid-swing under the great arch of Ondrel,
+  // slimes closing in with health bars, towering sun-crystal clusters,
+  // obelisks, autumn leaves, quest reward for the crystals in the HUD.
+  ruins() {
+    discoverAll();
+    G.stage = 3;
+    G.dayCount = 2; // Autumn
+    G.achievements = new Set(["first-steps", "rider", "angler", "chef", "rich"]);
+    G.slimesBonked = 4;
+    player.x = 2618; player.y = 318; player.dir = 0.32;
+    player.swing = 0.2; player.hp = 82;
+    player.coins = 41; player.crystals = 1; player.xp = 145; player.herbs = 1;
+    horse.x = 2512; horse.y = 438; horse.dir = 0.3;
+    cat.adopted = true; cat.x = 2574; cat.y = 392;
+    // Stage the guard slimes around the arch approach.
+    const spots = [[2712, 352], [2788, 428], [2686, 468], [2846, 330]];
+    world.slimes.forEach((slime, i) => {
+      if (i < spots.length) {
+        slime.x = spots[i][0]; slime.y = spots[i][1];
+        slime.homeX = slime.x; slime.homeY = slime.y;
+        slime.alive = true; slime.hp = i === 0 ? 2 : 3;
+      }
+    });
+    G.dayT = 0.22; G.weather = "Breezy";
+    updateQuestPanel();
+    showToast("💎 Crystals of Ondrel · 🏆 5 achievements",
+      "Bonk the slime guard — 1/3 sun-crystals recovered");
   },
   // Market systems: slim shop counter on the left, Wren and Bramble in
   // the village street on the right with the quest panel above.
@@ -80,8 +121,11 @@ export function applyShotStaging(startGame) {
   if (Number.isFinite(seed) && seed > 0) G.seed = seed;
   startGame();
   SCENES[shot]();
-  // Freeze the toast/banner timers so the staged moment holds still
-  // for the capture; the game underneath stays fully playable.
+  // Hold the staged moment still for the capture: pause the simulation
+  // (the camera still settles, sails/banners/crystals still animate,
+  // and P resumes play). Without this, headless capture fast-forwards
+  // the day cycle and the toast/season drift before the shutter fires.
+  G.paused = true;
   G.toastTimer = 999;
   return true;
 }

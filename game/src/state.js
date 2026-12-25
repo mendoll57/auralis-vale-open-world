@@ -8,6 +8,7 @@ export const G = {
   started: false, paused: false, won: false, photoMode: false,
   stage: 0,               // current quest stage (index into QUESTS)
   dayT: 0.16,             // 0..1 across a day; 0 = 06:00 dawn
+  dayCount: 0,            // whole days lived; drives the season cycle
   weather: "Clear", weatherT: 90,
   playSeconds: 0, shakeT: 0, fadeT: 0, toastTimer: 0, bannerTimer: 0,
   dialog: null, shopOpen: false, mapOpen: false, journalOpen: false,
@@ -48,6 +49,8 @@ export const npcs = NPC_DEFS.map((def) => ({
 export const world = {
   trees: [], rocks: [], flowers: [], grassTufts: [], fields: [],
   houses: [], fences: [], lamps: [], signposts: [], campfires: [],
+  patches: [], bushes: [], banners: [], hayBales: [], crates: [],
+  flowerBeds: [], hedges: [],
   herbs: [], crystals: [], coins: [], berries: [], mushrooms: [],
   slimes: [], chickens: [], deer: [], butterflies: [], birds: [],
   clouds: [], stars: [], ripples: [], particles: [], footprints: [],
@@ -55,6 +58,14 @@ export const world = {
 };
 
 export function hourOfDay() { return (G.dayT * 24 + 6) % 24; }
+
+// One season per in-game day: tint, drifting petals/pollen/leaves/snow
+// and the clock label all follow it, so returning tomorrow feels new.
+export const SEASONS = [
+  { name: "Spring", icon: "🌸" }, { name: "Summer", icon: "🌻" },
+  { name: "Autumn", icon: "🍂" }, { name: "Winter", icon: "❄️" },
+];
+export function season() { return SEASONS[G.dayCount % SEASONS.length]; }
 
 // 0 at deep night, 1 at midday: drives sky tint, shadows and lanterns.
 export function daylight() {
@@ -67,6 +78,7 @@ export function daylight() {
 
 export function resetRun() {
   G.stage = 0; G.won = false; G.playSeconds = 0; G.fishing = null;
+  G.dayCount = 0; G.paused = false;
   G.dialog = null; G.shopOpen = false; G.mapOpen = false;
   G.discovered = new Set(["village"]);
   G.achievements = new Set();

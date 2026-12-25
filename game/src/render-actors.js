@@ -6,7 +6,7 @@
 import { LAKE, VIEW_H, VIEW_W } from "./config.js";
 import { questTarget, routePoints } from "./hud.js";
 import { groundShadow } from "./render-world.js";
-import { G, cat, daylight, horse, npcs, player, world } from "./state.js";
+import { G, cat, daylight, horse, npcs, player, season, world } from "./state.js";
 import { clamp, lerp } from "./utils.js";
 
 function drawPerson(ctx, x, y, dir, walkPhase, moving, palette, scale = 1) {
@@ -54,7 +54,7 @@ export function drawHorse(ctx, t) {
   const bob = moving ? Math.abs(Math.sin(phase)) * 3 : 0;
   const flip = Math.cos(horse.dir) < 0 ? -1 : 1;
   groundShadow(ctx, x, y + 22, 44, 11);
-  ctx.save(); ctx.translate(x, y - bob); ctx.scale(flip, 1);
+  ctx.save(); ctx.translate(x, y - bob); ctx.scale(flip * 1.18, 1.18);
   // Legs trot in diagonal pairs.
   ctx.strokeStyle = "#7a4a2e"; ctx.lineWidth = 7.5; ctx.lineCap = "round";
   const legs = [[-26, 0], [-18, Math.PI], [24, Math.PI], [32, 0]];
@@ -105,13 +105,13 @@ export function drawPlayer(ctx, t) {
   if (player.riding) {
     drawHorse(ctx, t);
     // Wren sits the saddle, scarf streaming when galloping.
-    drawPerson(ctx, player.x, player.y - 34, player.dir, player.walkPhase, false,
-      { coat: "#2e8f86", pants: "#4a3a5c", skin: "#f2c49b", hair: "#4a2f22" }, 0.96);
+    drawPerson(ctx, player.x, player.y - 40, player.dir, player.walkPhase, false,
+      { coat: "#2e8f86", pants: "#4a3a5c", skin: "#f2c49b", hair: "#4a2f22" }, 1.08);
     return;
   }
   if (player.hurt > 0 && Math.floor(t * 14) % 2 === 0) ctx.globalAlpha = 0.55;
   drawPerson(ctx, player.x, player.y, player.dir, player.walkPhase, player.moving,
-    { coat: "#2e8f86", pants: "#4a3a5c", skin: "#f2c49b", hair: "#4a2f22" });
+    { coat: "#2e8f86", pants: "#4a3a5c", skin: "#f2c49b", hair: "#4a2f22" }, 1.12);
   ctx.globalAlpha = 1;
   // Golden scarf trailing behind.
   const back = player.dir + Math.PI;
@@ -202,10 +202,14 @@ export function drawCreatures(ctx, t) {
     groundShadow(ctx, slime.x, slime.y + 12, 24, 7);
     ctx.fillStyle = "rgba(110,220,130,.88)";
     ctx.beginPath();
-    ctx.ellipse(slime.x, slime.y - hopY, 25 / squash, 19 * squash, 0, Math.PI, 0);
-    ctx.lineTo(slime.x + 25 / squash, slime.y + 10 - hopY);
-    ctx.lineTo(slime.x - 25 / squash, slime.y + 10 - hopY);
+    ctx.ellipse(slime.x, slime.y - hopY, 29 / squash, 22 * squash, 0, Math.PI, 0);
+    ctx.lineTo(slime.x + 29 / squash, slime.y + 12 - hopY);
+    ctx.lineTo(slime.x - 29 / squash, slime.y + 12 - hopY);
     ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "rgba(46,140,80,.45)";
+    ctx.beginPath();
+    ctx.ellipse(slime.x + 8, slime.y + 4 - hopY, 17 / squash, 9 * squash, 0, 0, Math.PI);
+    ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.55)";
     ctx.beginPath(); ctx.ellipse(slime.x - 9, slime.y - 12 - hopY, 8, 5, -0.5, 0, 6.29); ctx.fill();
     ctx.fillStyle = "#1e4630";
@@ -290,9 +294,9 @@ export function drawRouteGuide(ctx, t) {
   // Ribbon: dark outline pass, then a bright golden core with a soft glow.
   ctx.lineCap = "round"; ctx.lineJoin = "round";
   for (const [width, style] of [
-    [17, "rgba(122,74,0,.55)"],
-    [11, "rgba(255,176,66,.85)"],
-    [5.5, "rgba(255,226,140,.95)"],
+    [13, "rgba(122,74,0,.5)"],
+    [8, "rgba(255,176,66,.85)"],
+    [4, "rgba(255,226,140,.95)"],
   ]) {
     ctx.strokeStyle = style; ctx.lineWidth = width;
     ctx.beginPath();
@@ -319,7 +323,7 @@ export function drawRouteGuide(ctx, t) {
   for (let i = 0; i <= 26; i++) {
     const [x, y] = pointAt(i / 26);
     const pulse = 0.55 + Math.sin(t * 4 - i * 0.9) * 0.45;
-    const r = 7 + pulse * 5;
+    const r = 4.6 + pulse * 3.4;
     ctx.fillStyle = `rgba(255,209,102,${0.5 + pulse * 0.5})`;
     ctx.beginPath(); ctx.arc(x, y - 10 - pulse * 7, r, 0, 6.29); ctx.fill();
     ctx.strokeStyle = "rgba(122,74,0,.8)"; ctx.lineWidth = 2.4;
@@ -441,6 +445,30 @@ export function drawAtmosphere(ctx, t, dt) {
     }
     ctx.stroke();
     ctx.fillStyle = "rgba(30,50,90,.13)"; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
+  // Season wash and drifting seasonal air: spring petals, summer
+  // pollen, autumn leaves, winter snow. The season turns each dawn.
+  const seas = season().name;
+  const tint = { Spring: "rgba(255,190,215,.06)", Summer: "rgba(255,230,150,.07)",
+                 Autumn: "rgba(240,150,70,.1)", Winter: "rgba(200,225,255,.13)" }[seas];
+  ctx.fillStyle = tint;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  if (light > 0.12) {
+    const conf = {
+      Spring: { c: "rgba(255,183,213,.85)", n: 42, fall: 26, drift: 34, r: 3.6 },
+      Summer: { c: "rgba(255,236,170,.8)", n: 36, fall: -9, drift: 22, r: 2.4 },
+      Autumn: { c: "rgba(232,147,74,.9)", n: 44, fall: 40, drift: 44, r: 4.2 },
+      Winter: { c: "rgba(255,255,255,.92)", n: 80, fall: 52, drift: 18, r: 3 },
+    }[seas];
+    ctx.fillStyle = conf.c;
+    for (let i = 0; i < conf.n; i++) {
+      const span = VIEW_H + 60;
+      const py = ((i * 197 + t * conf.fall) % span + span) % span - 30;
+      const px = ((i * 311 + t * conf.drift + Math.sin(t * 1.3 + i * 2.4) * 26) % (VIEW_W + 60) + VIEW_W + 60) % (VIEW_W + 60) - 30;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(t * 1.6 + i);
+      ctx.beginPath(); ctx.ellipse(0, 0, conf.r, conf.r * 0.55, 0, 0, 6.29); ctx.fill();
+      ctx.restore();
+    }
   }
   // Gentle vignette to frame the distance.
   const vig = ctx.createRadialGradient(VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.42, VIEW_W / 2, VIEW_H / 2, VIEW_H * 0.98);

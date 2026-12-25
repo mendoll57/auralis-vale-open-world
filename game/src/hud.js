@@ -3,8 +3,8 @@
 // the golden route to the objective), the full map with fast-travel,
 // journal, shop list, toasts, discovery banners and dialogue.
 
-import { BAY, LAKE, LANDMARKS, QUESTS, RIVER, ROADS, SHOP_ITEMS, WORLD_H, WORLD_W } from "./config.js";
-import { G, daylight, hourOfDay, player, world } from "./state.js";
+import { BAY, CLOCK_TOWER, ELDER_TREE, LAKE, LANDMARKS, QUESTS, RIVER, ROADS, SHOP_ITEMS, WINDMILL, WORLD_H, WORLD_W } from "./config.js";
+import { G, daylight, hourOfDay, player, season, world } from "./state.js";
 import { angleTo, clamp, dist } from "./utils.js";
 
 export const $ = (id) => document.getElementById(id);
@@ -91,7 +91,11 @@ export function updateHud() {
   $("xp").textContent = player.xp;
   $("fish").textContent = player.fish;
   $("soup").textContent = player.soup;
-  $("clock").textContent = `${dayLabel()} · ${G.weather}`;
+  const seas = season();
+  $("clock").textContent =
+    `${dayLabel()} · ${seas.icon} ${seas.name} · ${G.weather}` +
+    ` · ✦ ${G.discovered.size}/${LANDMARKS.length} landmarks` +
+    ` · 🏆 ${G.achievements.size}`;
   const target = questTarget();
   $("questDist").textContent = target && G.started && !G.won
     ? `◆ ${Math.round(dist(player.x, player.y, target.x, target.y) / 10)}m to objective · follow the golden route`
@@ -127,6 +131,38 @@ function paintMapBase(g, w, h, detail) {
   strokePath(RIVER, "#63bede", detail ? 9 : 4);
   blob(LAKE.x, LAKE.y, LAKE.rx, LAKE.ry, "#4aa8cf");
   blob(BAY.x, BAY.y, BAY.rx, BAY.ry, "#3f9ec4");
+  // Terrain that reads at map scale: snow peaks, pine clusters, and the
+  // tall structures (clock tower, windmill, elder tree) as icons.
+  const tri = (x, y, wdt, hgt, c) => {
+    g.fillStyle = c; g.beginPath();
+    g.moveTo(x * sx - wdt / 2, y * sy); g.lineTo(x * sx, y * sy - hgt);
+    g.lineTo(x * sx + wdt / 2, y * sy); g.closePath(); g.fill();
+  };
+  const peakScale = detail ? 1 : 0.55;
+  for (const [px, py, pw, ph] of [[560, 420, 150, 86], [760, 360, 190, 116], [980, 430, 140, 78], [660, 250, 120, 66]]) {
+    tri(px, py, pw * sx * 3.2 * peakScale + 12, ph * sy * 3.2 * peakScale + 8, "#8fa3b5");
+    tri(px, py - ph * 0.7, pw * sx * 1.05 * peakScale + 4, ph * sy * 1.05 * peakScale + 3, "#ffffff");
+  }
+  g.fillStyle = "#2e6b3e";
+  for (let i = 0; i < (detail ? 90 : 42); i++) {
+    const a = i * 2.39996, r = 60 + (i * 53) % 430;
+    const tx = 640 + Math.cos(a) * r, ty = 830 + Math.sin(a) * r * 0.82;
+    g.beginPath(); g.arc(tx * sx, ty * sy, detail ? 4.4 : 2.4, 0, 6.29); g.fill();
+  }
+  g.textAlign = "center";
+  if (detail) {
+    g.font = "20px Trebuchet MS";
+    g.fillText("🕰️", CLOCK_TOWER.x * sx, CLOCK_TOWER.y * sy);
+    g.fillText("🌾", WINDMILL.x * sx, WINDMILL.y * sy);
+    g.font = "800 12px Trebuchet MS";
+    g.lineWidth = 3; g.strokeStyle = "rgba(20,28,48,.85)";
+    for (const [label, mx, my] of [["Clock Tower", CLOCK_TOWER.x - 60, CLOCK_TOWER.y - 96],
+                                   ["Windmill", WINDMILL.x, WINDMILL.y + 66],
+                                   ["Elder Tree", ELDER_TREE.x - 225, ELDER_TREE.y + 46]]) {
+      g.strokeText(label, mx * sx, my * sy);
+      g.fillStyle = "#fff6dd"; g.fillText(label, mx * sx, my * sy);
+    }
+  }
   return { sx, sy, strokePath };
 }
 

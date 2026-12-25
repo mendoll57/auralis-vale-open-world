@@ -587,7 +587,14 @@ function updateAmbient(dt, t) {
 
 export function update(dt, t) {
   G.playSeconds += dt;
+  const prevDayT = G.dayT;
   G.dayT = (G.dayT + dt / 420) % 1;          // a full day in 7 minutes
+  if (G.dayT < prevDayT) {                   // dawn: a new day, a new season
+    G.dayCount++;
+    const names = ["Spring 🌸", "Summer 🌻", "Autumn 🍂", "Winter ❄️"];
+    showToast(`🌅 Day ${G.dayCount + 1} in the vale`,
+      `${names[G.dayCount % 4]} has come to Auralis Vale`);
+  }
   G.weatherT -= dt;
   if (G.weatherT <= 0) {
     G.weatherT = 75 + Math.random() * 90;

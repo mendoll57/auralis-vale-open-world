@@ -11,7 +11,7 @@ import {
   drawAtmosphere, drawBirds, drawCat, drawCreatures, drawHorse,
   drawNpcs, drawParticles, drawPlayer, drawRouteGuide,
 } from "./render-actors.js";
-import { drawWorld } from "./render-world.js";
+import { drawGround, drawHorizon, drawScenery } from "./render-world.js";
 import { applyShotStaging } from "./shots.js";
 import { G, daylight, player, resetRun } from "./state.js";
 import { interactPrompt, update } from "./systems.js";
@@ -86,7 +86,13 @@ function frame(now) {
 
   ctx.save();
   ctx.translate(-G.cam.x + shakeX, -G.cam.y + shakeY);
-  drawWorld(ctx, simT);
+  drawGround(ctx, simT);
+  ctx.restore();
+  // Distance layer: skyline over the far ground, under the scenery.
+  drawHorizon(ctx, simT);
+  ctx.save();
+  ctx.translate(-G.cam.x + shakeX, -G.cam.y + shakeY);
+  drawScenery(ctx, simT);
   drawRouteGuide(ctx, simT);
   drawCreatures(ctx, simT);
   drawNpcs(ctx);

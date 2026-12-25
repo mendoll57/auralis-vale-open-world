@@ -46,6 +46,12 @@ export const LIGHTHOUSE = { x: 3010, y: 1830 };
 export const FISHING_DOCK = { x: 2680, y: 1960 };
 export const MARKET_STALL = { x: 1785, y: 1445 };
 export const HORSE_HOME = { x: 1520, y: 1640 };
+// Tall landmark structures that pull the eye across the valley and
+// silhouette on the horizon: Sunpetal's clock tower, the windmill over
+// the east fields, and the lantern-hung elder tree of Whisperpine.
+export const CLOCK_TOWER = { x: 1600, y: 1385 };
+export const WINDMILL = { x: 2080, y: 1410 };
+export const ELDER_TREE = { x: 620, y: 800 };
 
 // Six quest stages; each names its objective marker and its reward so the
 // quest panel can always show task + reward together.
