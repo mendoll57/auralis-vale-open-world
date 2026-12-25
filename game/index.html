@@ -17,11 +17,11 @@
     border-radius: 14px; overflow: hidden; background: #79b657; }
   canvas#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block;
     cursor: crosshair; touch-action: none; }
-  .panel { position: absolute; background: rgba(24,32,48,.82); border: 2px solid rgba(255,214,140,.55);
-    border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(3px);
+  .panel { position: absolute; background: rgba(24,32,48,.74); border: 2px solid rgba(255,214,140,.5);
+    border-radius: 14px; padding: 9px 13px; backdrop-filter: blur(3px);
     box-shadow: 0 8px 24px rgba(0,0,0,.35); }
   /* ---------- HUD: vitals, clock, compass, quest, minimap ---------- */
-  #hud { top: 14px; left: 14px; min-width: 238px; pointer-events: none; }
+  #hud { top: 12px; left: 12px; min-width: 222px; pointer-events: none; }
   #hud .name { font-weight: 800; letter-spacing: .06em; font-size: 15px; color: #ffe3a3; }
   .bar { height: 12px; border-radius: 7px; background: rgba(0,0,0,.55);
     border: 1px solid rgba(255,255,255,.35); margin-top: 6px; overflow: hidden; }
@@ -29,9 +29,9 @@
   #hpFill { background: linear-gradient(90deg,#ff7a6b,#ffb199); width: 100%; }
   #enFill { background: linear-gradient(90deg,#ffd166,#ffe9a8); width: 100%; }
   #stats { margin-top: 7px; font-size: 14px; font-weight: 700; display: flex; gap: 13px; }
-  #clock { top: 14px; left: 50%; transform: translateX(-50%); font-weight: 800;
-    font-size: 15px; letter-spacing: .05em; pointer-events: none; white-space: nowrap; }
-  #compass { top: 58px; left: 50%; transform: translateX(-50%); width: 340px; height: 30px;
+   #clock { top: 12px; left: 50%; transform: translateX(-50%); font-weight: 800;
+    font-size: 14px; letter-spacing: .04em; pointer-events: none; white-space: nowrap; }
+  #compass { top: 54px; width: 252px; left: 50%; transform: translateX(-50%); height: 28px;
     padding: 4px 10px; pointer-events: none; overflow: hidden; }
   #compassStrip { position: relative; height: 100%; font-size: 12px; font-weight: 800; }
   #compassStrip span { position: absolute; transform: translateX(-50%); white-space: nowrap;
@@ -39,16 +39,16 @@
   #compassStrip .obj { color: #ffd166; font-size: 14px; }
   #compass::after { content: "▾"; position: absolute; left: 50%; top: -3px;
     transform: translateX(-50%); color: #ffd166; font-size: 13px; }
-  #quest { top: 14px; right: 14px; width: 302px; pointer-events: none; }
+  #quest { top: 12px; right: 12px; width: 274px; pointer-events: none; }
   #quest h3 { font-size: 12px; letter-spacing: .18em; color: #ffd98a; text-transform: uppercase; }
   #questTitle { font-size: 18px; font-weight: 800; margin: 3px 0 2px; }
   #questText { font-size: 13.5px; line-height: 1.4; color: #f3ead2; }
   #questReward { margin-top: 6px; font-size: 13px; font-weight: 800; color: #ffd166; }
   #questDist { margin-top: 2px; font-size: 13px; font-weight: 800; color: #9be7ff; }
-  #minimapBox { right: 14px; bottom: 14px; padding: 8px; pointer-events: none; }
+  #minimapBox { right: 12px; bottom: 12px; padding: 7px; pointer-events: none; }
   #minimapBox .cap { font-size: 11px; letter-spacing: .16em; text-align: center;
     color: #ffd98a; font-weight: 800; margin-bottom: 5px; }
-  #minimap { display: block; border-radius: 9px; }
+  #minimap { display: block; border-radius: 9px; width: 212px; height: auto; }
   #prompt { left: 50%; bottom: 118px; transform: translateX(-50%); font-weight: 800;
     font-size: 15px; display: none; pointer-events: none; white-space: nowrap; }
   #prompt b { background: #ffd166; color: #4a2f00; border-radius: 6px; padding: 1px 7px; }
@@ -62,7 +62,7 @@
   #banner .over { font-size: 13px; letter-spacing: .34em; font-weight: 800; color: #ffe3a3; }
   #banner .place { font-size: 44px; font-weight: 900; letter-spacing: .02em; }
   #banner.show { opacity: 1; }
-  #controlsHint { left: 14px; bottom: 14px; font-size: 12.5px; line-height: 1.55;
+  #controlsHint { left: 12px; bottom: 12px; font-size: 11.5px; line-height: 1.5; padding: 7px 11px;
     color: #f3ead2; pointer-events: none; }
   #controlsHint b { color: #ffd166; }
   /* ---------- Overlays: title, dialog, journal, map, shop, ending ---------- */
@@ -146,7 +146,7 @@
     #hud { min-width: 0; width: 46vw; padding: 8px 10px; }
     #quest { width: 46vw; padding: 8px 10px; }
     #questTitle { font-size: 15px; } #questText { font-size: 12px; }
-    #clock { top: auto; bottom: 14px; font-size: 13px; }
+    #clock { top: auto; bottom: 12px; font-size: 11px; max-width: 96vw; }
     #compass { display: none; }
     #minimapBox { bottom: auto; top: 252px; } #minimap { width: 118px; height: auto; }
     #titleCard { margin: 0 7%; } #titleCard h1 { font-size: 54px; }
